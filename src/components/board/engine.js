@@ -4,8 +4,8 @@
 
 const P = 22 // grid pitch: the board's 0.1" raster
 const PARTS = [
-  { id: 'esp', w: 8, h: 11, gut: 4, at: [.635, .20], atM: [.3, .34], hM: 9, ref: 'U1 · ESP32-WROOM', side: 'left', href: '#trabajo' },
-  { id: 'nfc', w: 9, h: 7, at: [.615, .66], atM: [.74, .36], ref: 'ANT1 · NFC 13.56 MHz', side: 'left', href: '#trabajo' },
+  { id: 'esp', w: 8, h: 11, gut: 4, at: [.635, .20], atM: [.3, .34], hM: 9, ref: 'U1', side: 'left', href: '#trabajo' },
+  { id: 'nfc', w: 9, h: 7, at: [.615, .66], atM: [.74, .36], ref: 'ANT1', side: 'left', href: '#trabajo' },
   { id: 'eth', w: 6, h: 5, at: [.495, .08], atM: null, ref: 'J1 · RJ45', side: 'down', href: '#trabajo' },
 ]
 const ESP_PINS_L = ['3V3', 'EN', 'IO36', 'IO39', 'IO34', 'IO35', 'IO32', 'IO33']
@@ -381,11 +381,19 @@ export function createBoard({ root, hero, canvas, partsLayer, statusEl, keepOut,
       ctx.strokeStyle = `rgba(${C.pad},.8)`; ctx.lineWidth = 2; ctx.beginPath()
       for (let i = 0; i <= 8; i++) { const ax = x + 14 + i * (w - 28) / 8; ctx[i ? 'lineTo' : 'moveTo'](ax, y + (i % 2 ? 14 : P * 2.2)) }
       ctx.stroke()
+      // the marking on the shield, like the real module's
+      const my = y + P * 3 + (h - P * 3 - 8) / 2
+      ctx.textAlign = 'center'; ctx.fillStyle = `rgba(${C.silk},${.8 + p.hover * .2})`
+      ctx.font = '600 24px "Funnel Display", sans-serif'; ctx.fillText('ESP32', x + w / 2, my + 2)
+      ctx.font = '500 11px "Red Hat Mono", monospace'; ctx.fillText('WROOM', x + w / 2, my + 20)
     } else if (p.id === 'nfc') {
       ctx.strokeStyle = `rgba(${C.pad},${.55 + p.hover * .45})`; ctx.lineWidth = 2
       for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.roundRect(x + i * 9, y + i * 9, w - i * 18, h - i * 18, 14 - i * 2); ctx.stroke() }
       // feed: the inner turn crosses back out on the bottom layer to two pads
       ctx.strokeStyle = `rgba(${C.b},${.5 + p.hover * .4})`; ctx.beginPath(); ctx.moveTo(x + 36, y + h - 36); ctx.lineTo(x + 36, y + h + 14); ctx.stroke()
+      ctx.textAlign = 'center'; ctx.fillStyle = `rgba(${C.silk},${.8 + p.hover * .2})`
+      ctx.font = '600 20px "Funnel Display", sans-serif'; ctx.fillText('NFC', x + w / 2, y + h / 2 + 2)
+      ctx.font = '500 11px "Red Hat Mono", monospace'; ctx.fillText('13.56 MHz', x + w / 2, y + h / 2 + 20); ctx.textAlign = 'left'
       ctx.fillStyle = `rgba(${C.pad},.9)`; for (const fx of [x + 36, x + 10]) { ctx.beginPath(); ctx.arc(fx, y + h + 14, 4, 0, 7); ctx.fill() }
       ctx.fillStyle = `rgba(${C.silk},${.4 + p.hover * .4})`; ctx.font = '500 8px "Red Hat Mono", monospace'; ctx.fillText('L1  1.2µH', x + w - 52, y + h + 18); ctx.font = '500 11px "Red Hat Mono", monospace'
     } else if (p.id === 'eth') {

@@ -10,14 +10,13 @@ import { powerOn } from '@/lib/power'
 import { ContactForm } from './ContactForm'
 import { PowerTitle } from './PowerTitle'
 
-// Open to work, and what time it is in Córdoba right now (updates each minute)
+// How soon I answer, and what time it is in Córdoba right now (updates each minute)
 function Availability({ T, lang }) {
   const fmt = () => new Intl.DateTimeFormat(lang === 'es' ? 'es-AR' : 'en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Cordoba' }).format(new Date())
   const [time, setTime] = useState(fmt)
   useEffect(() => { const t = setInterval(() => setTime(fmt()), 30000); return () => clearInterval(t) }, [lang]) // eslint-disable-line react-hooks/exhaustive-deps -- fmt reads lang
   return (
     <ul className="avail-list">
-      <li><i className="led live" aria-hidden="true" />{T.avail}</li>
       <li>{T.reply}</li>
       <li><time>{time}</time> {T.inCba}</li>
     </ul>
@@ -43,10 +42,9 @@ export function Contact() {
   ]
   return (
     <section className="contact" id="contacto">
-      <PowerTitle text={T.title} />
-      {/* the headline and availability across the top; below, the letter leads and the other ways sit beside it */}
+      {/* the invitation is the heading, availability beside it; below, the letter leads and the other ways sit beside it */}
       <div className="contact-top">
-        <p className="big">{T.big}</p>
+        <PowerTitle text={T.title} />
         <div>
           <p className="sec-intro">{T.intro}</p>
           <Availability T={T} lang={lang} />

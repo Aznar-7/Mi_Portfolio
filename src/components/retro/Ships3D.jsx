@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-// A chase in the distance: an X-wing with a TIE on its tail, small and unhurried, passing every ~26 s.
+// A chase past the chart: an X-wing with a TIE on its tail, coming in from far off and banking away, every ~26 s.
 // Loaded lazily with the galaxy (three.js never ships with the rest of the site).
 // Models: "T-65 X-Wing Starfighter" by Ti Kawamoto and "Tie Fighter 1 V1" by Joe Scalise,
 // both CC-BY 3.0 via Poly Pizza (credited on screen by the galaxy).
@@ -46,33 +46,32 @@ export default function Ships3D({ active = true }) {
     const ships = {}
     const loader = new GLTFLoader()
     let disposed = false
-    for (const [id, file, s] of [['xwing', '/models/x-wing.glb', 0.34], ['tie', '/models/tie-fighter.glb', 0.25]]) {
+    for (const [id, file, s] of [['xwing', '/models/x-wing.glb', 1.9], ['tie', '/models/tie-fighter.glb', 1.3]]) {
       loader.load(file, (g) => {
         if (disposed) return
         const model = fit(g.scene, s)
         model.children[0].rotation.y = NOSE[id]
         const ship = new THREE.Group(); ship.add(model); ship.visible = false
-        ship.rotation.y = Math.PI / 2 // a fixed heading: nose to the right, the way they fly
         scene.add(ship); ships[id] = ship
       })
     }
 
-    // the flight path: a wide, slightly climbing S across the view, coming toward the camera
-    // a straight run high across the chart, far back; only a slow bob, so nothing spins
-  const pathAt = (k, t) => new THREE.Vector3(-13 + k * 26, 3.1 + Math.sin(t * 1.3) * 0.08, -7)
+    // high across the chart, left to right: far away at first, nearest past the middle, then off climbing
+    const pathAt = (k) => new THREE.Vector3(-17 + k * 32, 3.4 + (k - 0.45) ** 2 * 5, -16 + Math.sin(k * Math.PI * 0.75) * 13)
     const clock = new THREE.Clock()
     let raf
     const frame = () => {
       raf = requestAnimationFrame(frame)
       if (!on.current || document.hidden) return
       const t = clock.getElapsedTime() % LAP, k = t / (LAP * 0.42)
-      for (const [id, lag] of [['xwing', 0], ['tie', 0.06]]) {
+      for (const [id, lag] of [['xwing', 0], ['tie', 0.13]]) {
         const ship = ships[id]; if (!ship) continue
         const kk = k - lag
         ship.visible = kk > 0 && kk < 1
         if (!ship.visible) continue
-        ship.position.copy(pathAt(kk, t + lag * 10))
-        ship.rotation.x = Math.sin(t * 1.1 + lag * 20) * 0.06 // the faintest roll
+        ship.position.copy(pathAt(kk))
+        ship.lookAt(pathAt(kk + 0.02)) // the nose follows the path, and it leans into the turn
+        ship.rotateZ((kk - 0.35) * 0.9 + Math.sin(t * 1.6 + lag * 20) * 0.08)
       }
       renderer.render(scene, camera)
     }

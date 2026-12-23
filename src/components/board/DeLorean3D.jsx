@@ -13,7 +13,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 // in Blender with the time-machine kit (design-src/delorean): Wheel_* spin, the 'flux' coils charge up.
 
 const JUMP = 2.7 // seconds, when the speedo hits 88
-const FAR = -70, NEAR = -9 // where the car starts and where it vanishes, along the road
+const FAR = -34, NEAR = -3.5 // where the car starts and where it vanishes, along the road
 
 // a soft flame strip, drawn once to a canvas: white-hot core to orange to nothing
 function flameTexture() {
@@ -54,7 +54,7 @@ export default function DeLorean3D({ start }) {
     scene.fog = new THREE.Fog(0x07080b, 18, 70)
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200)
     camera.position.set(0, 1.35, 4)
-    camera.lookAt(0, 0.5, -30)
+    camera.lookAt(0, 1.6, -30) // the car in the lower half, under the circuits
     scene.add(new THREE.HemisphereLight(0xaab8ff, 0x0b0c10, 0.9))
     const moon = new THREE.DirectionalLight(0xdfe6ff, 1.4); moon.position.set(-6, 10, 4); scene.add(moon)
 
@@ -120,7 +120,7 @@ export default function DeLorean3D({ start }) {
       if (car) {
         const gone = t >= JUMP
         car.visible = !gone
-        car.position.z = FAR + (NEAR - FAR) * Math.pow(k, 2.2)
+        car.position.z = FAR + (NEAR - FAR) * Math.pow(k, 1.15)
         car.position.y = Math.sin(t * 38) * 0.012 * speed // a little road shake at speed
         for (const w of wheels) w.rotation.x += dt * (4 + speed * 60)
         if (flux) flux.emissiveIntensity = 0.3 + speed * 9 + (speed > 0.32 ? Math.random() * 4 : 0)

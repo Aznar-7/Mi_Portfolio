@@ -121,7 +121,8 @@ export function followCamera(camera, cam, mover) {
     // pull in when a wall or a hill is between you and the camera
     const free = mover.clear(at, want), full = at.distanceTo(want)
     if (free < full) want.lerpVectors(at, want, Math.max(0.15, (free - 0.3) / full))
-    const g = mover.floor(want.x, want.z, want.y + 6)
+    // the ground under the camera, looked for from just above it: from higher up, a wall's top counts as ground
+    const g = mover.floor(want.x, want.z, Math.max(want.y, at.y) + 0.6)
     if (g !== null && want.y < g + 0.4) want.y = g + 0.4
     if (snap) camera.position.copy(want); else camera.position.lerp(want, 1 - Math.exp(-dt * 9))
     camera.lookAt(at)

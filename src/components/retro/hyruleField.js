@@ -90,7 +90,8 @@ function cloudDome() {
   return new THREE.Mesh(new THREE.SphereGeometry(2400, 32, 16), mat)
 }
 
-// the remake's warmth: a lift in the highlights, a touch more colour, a soft vignette
+// the remake's warmth: a lift in the highlights, a touch more colour, a soft vignette. It goes last, after
+// OutputPass: its contrast pivots on display grey, and on linear light it pushed every shadow below zero (black ground)
 export const GradeShader = {
   uniforms: { tDiffuse: { value: null } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
@@ -192,8 +193,11 @@ export function signTexture(title, lines) {
   }
   x.fillStyle = '#2e1a0b'; x.textAlign = 'center'
   x.font = '700 60px Georgia, serif'; x.fillText(title, 384, 92)
-  x.font = '500 28px Georgia, serif'
-  lines.slice(0, 5).forEach((ln, i) => x.fillText(ln, 384, 168 + i * 66))
+  lines.slice(0, 5).forEach((ln, i) => {
+    x.font = '600 44px Georgia, serif'
+    x.font = `600 ${Math.min(44, 44 * 700 / x.measureText(ln).width)}px Georgia, serif` // a long line shrinks to the plank
+    x.fillText(ln, 384, 178 + i * 76)
+  })
   return tex(c)
 }
 
@@ -210,6 +214,12 @@ export function bendBone(root, bone, rest, axis, angle) {
 export function horseRig(horse) {
   const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1)
   const part = (name) => { const b = horse.getObjectByName(name); return b && { b, rest: b.quaternion.clone() } }
+  // the file is posed with the left foreleg in the air: put it down, each segment at the angle of the right one
+  const slope = (a, b) => { const [p, c] = [a, b].map((n) => horse.worldToLocal(horse.getObjectByName(n).getWorldPosition(new THREE.Vector3()))); return Math.atan2(c.z - p.z, p.y - c.y) }
+  for (const [a, b, ra, rb] of [['bone_3_4', 'bone_4_3', 'bone_10_13', 'bone_11_12'], ['bone_4_3', 'bone_5_2', 'bone_11_12', 'bone_12_11'], ['bone_5_2', 'bone_6_1', 'bone_12_11', 'bone_13_10']]) {
+    const p = part(a); if (!p || !part(b) || !part(ra) || !part(rb)) break
+    horse.updateMatrixWorld(true); bendBone(horse, p.b, p.rest, X, slope(a, b) - slope(ra, rb))
+  }
   const legs = [['bone_16_21', 'bone_17_20', 0, 1], ['bone_20_26', 'bone_21_25', 0.1, 1], ['bone_4_3', 'bone_5_2', 0.42, -1], ['bone_11_12', 'bone_12_11', 0.52, -1]]
     .map(([u, lo, ph, knee]) => ({ u: part(u), lo: part(lo), ph, knee })).filter((p) => p.u && p.lo)
   const neck = part('bone_7_8'), tail = part('bone_23_30')
@@ -297,7 +307,7 @@ export function buildField({ renderer, camera, fieldGltf, eponaGltf, glow, reduc
   sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048); sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.04
   Object.assign(sunLight.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 260 })
   const followSun = (p) => { sunLight.target.position.copy(p); sunLight.position.copy(p).addScaledVector(SUN, 120) }
-  scene.add(new THREE.HemisphereLight(0x9fb2e0, 0x4a3820, 1.15)) // enough sky in the shade that walls facing away from the sun keep their stone
+  scene.add(new THREE.HemisphereLight(0x9fb2e0, 0x4a3820, 1.9)) // enough sky in the shade that walls facing away from the sun keep their stone
 
   const land = fieldGltf.scene; land.scale.setScalar(FIELD_SCALE); scene.add(land)
   land.updateMatrixWorld(true)
@@ -520,13 +530,13 @@ export function buildField({ renderer, camera, fieldGltf, eponaGltf, glow, reduc
 
     // where you stand: by the wall with the low sun at your back, looking across the paddock
     const v = new THREE.Vector3(-SUN.x, 0, -SUN.z).normalize()
-    const eye = C.clone().addScaledVector(v, -12); eye.y = floorY(eye.x, eye.z) + 1.65
+    const eye = C.clone().addScaledVector(v, -9.6); eye.y = floorY(eye.x, eye.z) + 1.65
     const group = new THREE.Group(); scene.add(group)
     const jobs = experience.filter((e) => e.type === 'work')
     const facing = Math.atan2(-v.z, -v.x) // the angle, around C, of the fence nearest you
     jobs.forEach((job, i) => {
       const a = facing + (i - (jobs.length - 1) / 2) * 0.34
-      const p = new THREE.Vector3(C.x + Math.cos(a) * (FR + 0.1), 0, C.z + Math.sin(a) * (FR + 0.1)); p.y = floorY(p.x, p.z) + 0.95
+      const p = new THREE.Vector3(C.x + Math.cos(a) * (FR + 0.32), 0, C.z + Math.sin(a) * (FR + 0.32)); p.y = floorY(p.x, p.z) + 0.95
       const face = new THREE.MeshStandardMaterial({ map: plaqueTexture(job.company, l(job.role, lang), l(job.period, lang)), roughness: 1 })
       const board = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.7, 0.05), [woodMat, woodMat, woodMat, woodMat, face, woodMat])
       board.position.copy(p); board.lookAt(eye.x, p.y, eye.z); board.rotateZ((i - 1) * 0.03)
@@ -541,8 +551,8 @@ export function buildField({ renderer, camera, fieldGltf, eponaGltf, glow, reduc
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.65, 0.9)
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(bloom)
-  composer.addPass(new ShaderPass(GradeShader))
   composer.addPass(new OutputPass())
+  composer.addPass(new ShaderPass(GradeShader))
 
   const animate = (s, camera) => {
     grass.material.uniforms.uTime.value = s

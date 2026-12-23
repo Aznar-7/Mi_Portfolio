@@ -85,7 +85,7 @@ Reduced motion is honored throughout: the board draws itself already routed, and
 | --- | --- |
 | **App** | React 19 with the React Compiler, Vite 8, plain CSS for the board, Tailwind 4 and Motion for the Ubuntu simulator |
 | **Hero board** | `src/components/board/engine.js`: a canvas autorouter outside React. It routes traces around the copy, grows buses from the parts and reacts to the cursor |
-| **3D** | three.js for Hyrule, the ocarina, Order 66, the DeLorean and the galaxy. Models are meshopt-compressed with WebP textures (Hyrule went from 19.3 MB to 6.5 MB), and each egg frees its scenes and WebGL context on exit |
+| **3D** | three.js for Hyrule, the ocarina, Order 66, the DeLorean and the galaxy. Models are meshopt-compressed with WebP textures (Hyrule went from 19.3 MB to 7.6 MB), and each egg frees its scenes and WebGL context on exit |
 | **Motion** | GSAP ScrollTrigger for the sections, every effect with a reduced-motion branch |
 | **Content** | One source of truth in `src/data` and `src/i18n`, Spanish and English |
 | **SEO** | A Vite plugin in `vite.config.js` writes the whole page as plain HTML at build time from the same data, so crawlers that run no JavaScript read real content. It also builds `/en/` with English meta, plus the JSON-LD graph (Person, Gavia, ProfilePage and every project) |

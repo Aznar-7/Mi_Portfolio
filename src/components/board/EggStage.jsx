@@ -122,7 +122,7 @@ function MphScene({ T, now, dest }) {
     return () => cancelAnimationFrame(raf.current)
   }, [start])
   const present = stamp(now)
-  const charge = mph / 88 // the flux capacitor and the arcs build with the speed
+  const charge = mph / 88 // the flux capacitor builds with the speed
   return (
     <>
       {/* the flux capacitor: three tubes pulsing into the center, faster as the car speeds up */}
@@ -132,11 +132,6 @@ function MphScene({ T, now, dest }) {
         {['M40 30 L100 96', 'M160 30 L100 96', 'M100 160 L100 96'].map((d) => <path key={'g' + d} d={d} className="flux-glow" pathLength="1" />)}
         <circle cx="100" cy="96" r="9" className="flux-core" style={{ opacity: 0.35 + charge * 0.65 }} />
       </svg>
-      {charge > 0.6 && !jumped && (
-        <svg className="arcs" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M2 30 L8 34 L5 40 L11 46 L7 52" /><path d="M98 62 L92 66 L95 72 L89 77 L93 84" /><path d="M30 98 L34 92 L40 95 L45 89 L52 93" />
-        </svg>
-      )}
       <ErrorBoundary fallback={null}><Suspense fallback={null}><DeLorean3D start={start} /></Suspense></ErrorBoundary>
       <p className="egg-credit">DeLorean 3D: <a href="https://poly.pizza/m/1uZKezeldGG" target="_blank" rel="noopener noreferrer">DeLorean DMC-12</a> · David Sirera, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>, {T.via} Poly Pizza</p>
       <div className={`speedo${jumped ? ' gone' : ''}`}>

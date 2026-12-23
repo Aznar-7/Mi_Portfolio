@@ -1,9 +1,14 @@
 /* Board site: the page reads as one routed PCB. Ported from docs/redesign-v3/comps/c-placa.html */
+/* the type and the ease, shared with Hyrule, which mounts outside .site: without them each of its font: rules was void */
+.site,.hy{
+  --display:'Funnel Display', system-ui, sans-serif; --text:'Funnel Sans', system-ui, sans-serif; --mono:'Red Hat Mono', ui-monospace, monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+/* a full-screen egg hides the page's scrollbar too */
+html:has(body[data-overlay]){overflow:hidden}
 .site{
   --ground:#0e1014; --ink:#eceef2; --ink-2:#a9aeb9; --ink-3:#7d8390;
   --fcu:212,87,78; --bcu:74,120,194; --silk:232,226,176; --pad:196,163,84;
-  --display:'Funnel Display', system-ui, sans-serif; --text:'Funnel Sans', system-ui, sans-serif; --mono:'Red Hat Mono', ui-monospace, monospace;
-  --ease:cubic-bezier(.2,.8,.2,1);
   --fcu-c:rgb(var(--fcu)); --bcu-c:rgb(var(--bcu));
   font-family:var(--text); color:var(--ink); background:var(--ground); overflow-x:clip;
 }
@@ -129,7 +134,6 @@
 /* ── Contacto, consola y cierre ──────────────────────────── */
 .contact{padding:0 clamp(20px,4vw,56px) clamp(80px,10vh,130px)}
 .contact h2,.power h2{margin:0; font:600 clamp(40px,5vw,72px)/1 var(--display); letter-spacing:-.03em}
-.big{margin:28px 0 0; font:600 clamp(36px,4.8vw,68px)/1.05 var(--display); letter-spacing:-.025em; max-width:22ch}
 .contact .sec-intro{margin-bottom:64px}
 
 
@@ -334,7 +338,6 @@ body.off .site{animation:crt .55s cubic-bezier(.7,0,.84,0) forwards}
 }
 
 .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
-.contact .big{margin-top:0}
 .inline-state{display:inline-flex; align-items:center; margin-left:16px; vertical-align:middle; font:500 13px/1 var(--text); color:var(--ink-2); letter-spacing:0}
 
 .egg-caption.sith{color:#ff8a8a; animation-delay:.6s}
@@ -483,7 +486,6 @@ body.off .site{animation:crt .55s cubic-bezier(.7,0,.84,0) forwards}
 
 /* ── Contact v3: email first, channels as a list, the form in its own panel ── */
 .contact-split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.95fr); gap:clamp(36px,6vw,96px); align-items:start}
-.contact .big{margin:0}
 .contact .sec-intro{margin:18px 0 36px}
 .mail-line{display:flex; align-items:center; flex-wrap:wrap; gap:12px 16px; padding:20px 0; border-top:1px solid rgba(236,238,242,.1); color:rgb(var(--silk))}
 .mail-big{font:500 clamp(22px,2.2vw,32px)/1.2 var(--display); letter-spacing:-.015em; color:var(--ink); text-decoration:none; overflow-wrap:anywhere; background:linear-gradient(rgb(var(--silk)),rgb(var(--silk))) 0 100%/0 2px no-repeat; transition:background-size .4s var(--ease)}
@@ -562,8 +564,7 @@ html{scrollbar-gutter:stable}
 /* ── Contact as its own zone: a full-bleed band with its own title; the form sized to its content ── */
 .contact{position:relative; isolation:isolate; margin-top:clamp(40px,6vh,80px); padding-top:clamp(72px,10vh,120px)}
 .contact::before{content:""; position:absolute; z-index:-1; inset:0 calc(50% - 50vw); background:linear-gradient(#121419, #0e1014 70%); border-top:1px solid rgba(236,238,242,.09)}
-.contact .pt{margin-bottom:28px}
-.contact .big{font-size:clamp(28px,3.2vw,46px); line-height:1.12; max-width:20ch}
+.contact .pt{margin:0; font-size:clamp(34px,4vw,58px); line-height:1.05; max-width:16ch}
 .contact-split{grid-template-columns:minmax(0,1fr) minmax(0,480px); justify-content:space-between}
 .contact-right{padding:clamp(20px,2vw,28px)}
 
@@ -682,7 +683,7 @@ body.returning .site{animation:site-return .9s cubic-bezier(.2,.8,.2,1) both}
 .nl-thumb img{width:100%; height:100%; object-fit:cover; display:block}
 .nl-main{min-width:0}
 .nl-title{display:block; font:600 18px/1.2 var(--display); letter-spacing:-.01em; color:var(--ink)}
-.nl-line{display:block; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; line-height:1.35; color:var(--ink-2)}
+.nl-line{display:block; margin-top:3px; text-wrap:pretty; font-size:13.5px; line-height:1.35; color:var(--ink-2)}
 .nl-led{width:8px; height:8px; border-radius:50%; background:rgb(var(--silk))}
 .nl-led.live,.nl-led.prod{background:#78dc8c; box-shadow:0 0 8px rgba(120,220,140,.7)}
 .inspector{border-radius:18px; overflow:hidden; background:#121419; box-shadow:inset 0 0 0 1px rgba(236,238,242,.08); animation:ins-in .35s var(--ease)}
@@ -730,7 +731,7 @@ body.returning .site{animation:site-return .9s cubic-bezier(.2,.8,.2,1) both}
 .chip-foot .x:hover{background:#16181d; color:#f0dfb4}
 @media (prefers-reduced-motion: reduce){ .chip-pet{transition:none} }
 
-/* ── 88 mph v3: flux capacitor, arcs, fire trails and the plate ── */
+/* ── 88 mph v3: flux capacitor, fire trails and the plate ── */
 .flux{position:absolute; top:clamp(40px,10vh,110px); width:clamp(120px,14vw,180px); height:auto; overflow:visible; transition:opacity .3s, transform .4s var(--ease)}
 .flux.gone{opacity:0; transform:scale(1.4)}
 .flux-box{fill:#15171c; stroke:#3a3d45; stroke-width:3}
@@ -738,15 +739,10 @@ body.returning .site{animation:site-return .9s cubic-bezier(.2,.8,.2,1) both}
 .flux-glow{fill:none; stroke:#fff6c9; stroke-width:5; stroke-linecap:round; stroke-dasharray:.16 .2; filter:drop-shadow(0 0 6px #ffd76a); animation:flux var(--flux) linear infinite}
 @keyframes flux{to{stroke-dashoffset:-.36}}
 .flux-core{fill:#fff6c9; filter:drop-shadow(0 0 12px #ffd76a)}
-.arcs{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
-.arcs path{fill:none; stroke:#bfe6ff; stroke-width:.5; vector-effect:non-scaling-stroke; filter:drop-shadow(0 0 4px #7cc6ff); animation:arc .12s steps(2) infinite}
-.arcs path:nth-child(2){animation-delay:.05s} .arcs path:nth-child(3){animation-delay:.09s}
-.arcs path{stroke-width:2px}
-@keyframes arc{50%{opacity:.15; transform:translate(.6px,-.6px)}}
 .egg-mph .flame{height:9px; filter:drop-shadow(0 0 10px #ff6a00); animation-duration:1.4s}
 .egg-mph .plate{position:absolute; left:-20vw; bottom:16vh; padding:8px 14px; border-radius:6px; background:#f4f1e6; color:#1c3f8f; font:700 clamp(18px,2vw,26px)/1 var(--mono); letter-spacing:.14em; box-shadow:inset 0 0 0 3px #1c3f8f, 0 10px 30px rgba(0,0,0,.5); animation:plate 2.2s .2s cubic-bezier(.3,.1,.3,1) forwards}
 @keyframes plate{0%{transform:translateX(0) rotate(0)} 100%{transform:translateX(130vw) rotate(1080deg)}}
-@media (prefers-reduced-motion: reduce){ .flux-glow,.arcs path,.egg-mph .plate{animation:none} }
+@media (prefers-reduced-motion: reduce){ .flux-glow,.egg-mph .plate{animation:none} }
 
 /* ── Mate v3: a round you can keep going ── */
 .egg-mate .mate{pointer-events:auto; grid-template-columns:auto minmax(0,300px)}
@@ -852,7 +848,7 @@ body.returning .site{animation:site-return .9s cubic-bezier(.2,.8,.2,1) both}
 .o66-order span{opacity:0; animation:o66-type .01s calc(.8s + var(--i) * .045s) forwards}
 @keyframes o66-type{to{opacity:1}}
 .o66-reply{margin:18px 0 0; font:500 clamp(16px,1.6vw,20px)/1.3 var(--display); color:#ffb3b3; text-shadow:0 0 14px rgba(255,80,80,.55); opacity:0; animation:o66-show .4s 2.15s ease forwards}
-.o66-end{opacity:0; animation:o66-show .6s 6.6s ease forwards}
+.egg-caption.o66-end{opacity:0; animation:o66-show .6s 6.6s ease forwards}
 @keyframes o66-show{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
 @media (prefers-reduced-motion: reduce){ .o66-tx,.o66-order span,.o66-reply,.o66-end{animation:none; opacity:1} }
 
