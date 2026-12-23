@@ -24,13 +24,13 @@ const AREAS = {
   kakariko: {
     music: 'kakariko',
     eye: v(-1500, 255, 520), look: v(400, 330, 640),
-    sun: [72, -150], fog: [0xd8b48c, 0.012], exposure: 0.62, hemi: [0xbcd0ff, 0x4a3820, 0.8],
+    sun: [72, -150], fog: [0xd8b48c, 0.012], exposure: 0.8, hemi: [0xbcd0ff, 0x4a3820, 0.8],
     banners: [[-804, 278], [-1108, 680], [-281, 398], [80, 736], [558, 999], [904, 53], [-560, 900], [1531, 1030], [-1300, 420], [300, 380]],
   },
   kokiri: {
     music: 'kokiri',
     eye: v(-150, 180, 1150), look: v(300, 190, -300),
-    sun: [55, -40], fog: [0x33472a, 0.03], exposure: 1.05, hemi: [0xd2f0a8, 0x2a3a1c, 1.8],
+    sun: [55, -40], fog: [0x33472a, 0.03], exposure: 1.5, hemi: [0xd2f0a8, 0x3a4a28, 2.6],
     sign: [-191, 53], fireflies: true, closed: true,
   },
 }
@@ -185,8 +185,8 @@ export function buildArea(id, { renderer, camera, gltf, glow, lang, reduced }) {
   const composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.6, 0.88))
-  composer.addPass(new ShaderPass(GradeShader))
   composer.addPass(new OutputPass())
+  composer.addPass(new ShaderPass(GradeShader))
 
   const animate = (s) => {
     wind.value = s

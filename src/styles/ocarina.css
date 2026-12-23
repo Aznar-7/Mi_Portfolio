@@ -1,6 +1,6 @@
 /* The Ocarina of Time quest: Navi, the ocarina among the tools, the staff and what the songs do.
    The board's own surfaces and type; the game shows only in the A (blue) and C (yellow) buttons. */
-.site{--oc-a:#3d7be0; --oc-c:#f1c31d; --navi:150,205,255}
+.site,.hy{--oc-a:#3d7be0; --oc-c:#f1c31d; --navi:150,205,255}
 #taller{position:relative}
 
 /* Navi: a light with four wings */
@@ -242,3 +242,6 @@ body:has(.oc-navi-call) .egg-toast{bottom:220px}
 .hy-links button:hover{background:#e7c26b}
 .hy-links button.ghost{background:none; color:#f3ead2; box-shadow:inset 0 0 0 1px rgba(212,169,76,.6)}
 .hy-end .oc-navi{display:block; margin:0 0 10px}
+.hy-by{display:block; padding:10px 12px 2px; color:rgba(244,236,216,.55); font:400 11px/1.45 var(--text)}
+/* while a scene plays, the toast goes up to the corner: at the bottom it sat on the captions */
+@media (min-width:1000px){ body:has(.stage-egg) .egg-toast{bottom:auto; top:84px} }

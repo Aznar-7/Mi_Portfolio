@@ -63,7 +63,7 @@ export function Mascot() {
   useEffect(() => { if (menu) ref.current?.querySelector('.chip-menu button')?.focus({ preventScroll: true }) }, [menu])
   const [tour, setTour] = useState(-1)
   const [shown, setShown] = useState(false) // floats in once the hero is behind
-  const [tucked, setTucked] = useState(false) // on phones it ducks out of the way while you read down
+  const [tucked, setTucked] = useState(false) // it ducks out of the way while you read down
   const timer = useRef(0), hintN = useRef(0), busy = useRef(false)
   useEffect(() => { busy.current = menu || tour >= 0 }, [menu, tour])
 
@@ -90,7 +90,7 @@ export function Mascot() {
     return () => { removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
   }, [])
 
-  // phones: scrolling down tucks it away, any scroll up brings it back
+  // scrolling down tucks it away, so it never sits on what you are reading; any scroll up brings it back
   useEffect(() => {
     let last = scrollY, raf = 0
     const onScroll = () => {
@@ -99,7 +99,7 @@ export function Mascot() {
         raf = 0
         const y = scrollY, d = y - last
         if (Math.abs(d) < 12) return
-        setTucked(innerWidth <= 700 && d > 0)
+        setTucked(d > 0)
         last = y
       })
     }

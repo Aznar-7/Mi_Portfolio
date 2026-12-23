@@ -52,6 +52,7 @@ const T = {
   },
 }
 
+const FIELD_LIGHT = 0.8 // the field's exposure
 const LATERAL = new THREE.Vector3(1, 0, 0)
 const PEDESTAL = new THREE.Vector3(0, 1.67, -5.375) // measured on the temple model
 // where each landmark's label floats, in field units (x, z, height above the ground)
@@ -71,7 +72,7 @@ const load = (url) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsy
 function glowTexture() {
   const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), x = c.getContext('2d')
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32)
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(200,230,255,.9)'); g.addColorStop(1, 'rgba(120,180,255,0)')
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.14, 'rgba(225,240,255,.9)'); g.addColorStop(0.4, 'rgba(170,210,255,.28)'); g.addColorStop(1, 'rgba(120,180,255,0)')
   x.fillStyle = g; x.fillRect(0, 0, 64, 64)
   return new THREE.CanvasTexture(c)
 }
@@ -139,6 +140,7 @@ export function Hyrule({ lang, onExit, leaving }) {
   api.current.setPrompt = setPrompt
   api.current.openDialog = (p) => { setPage(p.page ?? 0); show(p) }
   const finale = phase === 'field' && seen.size === 5 && !ended && !dialog && !map && !curtain
+  api.current.hinted = !!hint
   api.current.paused = !!dialog || map || curtain || finale
   // the page underneath must not scroll while Hyrule is up (as in MiddleEarth)
   useEffect(() => {
@@ -148,6 +150,8 @@ export function Hyrule({ lang, onExit, leaving }) {
     el.focus({ preventScroll: true })
     return () => el.removeEventListener('wheel', stop)
   }, [])
+  // the landmarks' labels wait for the arrival title (.hy-area, 5.4 s) to leave their place
+  useEffect(() => { api.current.titleUntil = performance.now() + 5400 }, [title, phase])
   // a dialog takes focus when it opens, so E, Enter or Space answer it
   useEffect(() => { if (dialog) root.current?.querySelector('.hy-dialog :is(button, a)')?.focus({ preventScroll: true }) }, [dialog])
   useEffect(() => { if (!hint) return; const id = setTimeout(() => setHint(null), 7000); return () => clearTimeout(id) }, [hint])
@@ -195,7 +199,7 @@ export function Hyrule({ lang, onExit, leaving }) {
       const pm = new THREE.PMREMGenerator(renderer)
       scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose()
       scene.environmentIntensity = 0.25
-      renderer.toneMappingExposure = 0.78
+      renderer.toneMappingExposure = 0.66
       scene.add(temple.scene)
       scene.add(new THREE.HemisphereLight(0xcdd8ff, 0x2a2016, 0.9))
       const key = new THREE.SpotLight(0xfff0d0, 60, 14, 0.42, 0.6, 1.4)
@@ -240,13 +244,13 @@ export function Hyrule({ lang, onExit, leaving }) {
       tick = (now) => {
         const s = reduced ? 1 : Math.min(1, (now - t0) / 7000), e = 1 - (1 - s) ** 3
         camera.position.lerpVectors(from, to, e)
-        camera.lookAt(aim.x + look.x * 0.6, aim.y - look.y * 0.3, aim.z)
+        camera.lookAt(aim.x + look.x * 0.6, aim.y - look.y * 0.3 + Math.sin(pulled * Math.PI / 2) * 0.55, aim.z) // up with the sword
         dust.rotation.y += 0.0008
         if (pulled) {
           pulled = Math.min(1, pulled + 0.012)
           sword.position.y = PEDESTAL.y - 0.32 + 170 * k + Math.sin(pulled * Math.PI / 2) * 0.9
           sword.rotation.y += 0.02 * pulled
-          key.intensity = 60 + pulled * 400
+          key.intensity = 60 + pulled * 160
         }
       }
       api.current.music = playMusic('temple', { loop: true, volume: muted.current ? 0 : 0.55, fadeIn: 1500 })
@@ -261,7 +265,7 @@ export function Hyrule({ lang, onExit, leaving }) {
       const F = buildField({ renderer, camera, fieldGltf, eponaGltf, glow, reduced, lang })
       scene = F.scene; composer = F.composer
       worlds.set(scene, composer)
-      renderer.toneMappingExposure = 0.55
+      renderer.toneMappingExposure = FIELD_LIGHT
       fit()
       const { horse, hb, hs, rig, navi, naviLight, places, picks, animate, gates } = F
 
@@ -273,6 +277,7 @@ export function Hyrule({ lang, onExit, leaving }) {
       body.rotation.x = Math.PI / 2; hero.add(body)
       hero.updateMatrixWorld(true)
       const lb = new THREE.Box3().setFromObject(hero), ls = 0.95 / lb.getSize(new THREE.Vector3()).y
+      const sole = -lb.min.y; body.position.y = sole // the model's origin is at the hip: stand him on his feet
       hero.scale.setScalar(ls)
       hero.traverse((o) => { if (o.isSkinnedMesh) { o.frustumCulled = false; o.castShadow = true } })
       // the riding pose, written once in scene axes (Link faces +Z): thighs apart then forward, calves back, arms to the reins
@@ -317,7 +322,7 @@ export function Hyrule({ lang, onExit, leaving }) {
       api.current.stick = (x, y) => { controls.stick.x = x; controls.stick.y = y }
 
       // the world you are in: the field, or a place you walked into
-      const fieldWorld = { field: true, scene, composer, mover, picks, followSun: F.followSun, exposure: 0.55, animate: (s) => animate(s, camera) }
+      const fieldWorld = { field: true, scene, composer, mover, picks, followSun: F.followSun, exposure: FIELD_LIGHT, animate: (s) => animate(s, camera) }
       let W = fieldWorld
       W.follow = followCamera(camera, controls.cam, mover)
 
@@ -376,7 +381,7 @@ export function Hyrule({ lang, onExit, leaving }) {
 
       // ── moving between worlds ──
       const fieldScene = scene, built = {}
-      const snapTo = (p, yaw) => { hero.position.copy(p); W.mover.settle(hero.position, 4); hero.rotation.y = yaw; controls.cam.yaw = yaw + Math.PI; W.follow(hero.position, yaw, false, 3.6, 1.05, 0.016, true) }
+      const snapTo = (p, yaw) => { hero.position.copy(p); W.mover.settle(hero.position, 2.5); hero.rotation.y = yaw; controls.cam.yaw = yaw + Math.PI; W.follow(hero.position, yaw, false, 3.6, 1.05, 0.016, true) }
       const unmount = () => { if (!mounted && !mount) return; mounted = false; mount = null; pose(0); hero.position.copy(hoof).add(flankOf(horseYaw, 0.85)); mover.settle(hero.position) }
       api.current.enterArea = (id, fn) => {
         built[id] ??= load(`/models/hyrule/${id}.glb`).then((gltf) => {
@@ -412,7 +417,7 @@ export function Hyrule({ lang, onExit, leaving }) {
       api.current.travel = (id, fn) => {
         const p = places[id]
         snapTo(p.spawn, Math.atan2(p.look.x - p.spawn.x, p.look.z - p.spawn.z))
-        hoof.copy(hero.position).add(flankOf(hero.rotation.y, mounted ? 0 : -2.2)); mover.settle(hoof, 4); horseYaw = hero.rotation.y; hSpeed = 0; placeHorse()
+        hoof.copy(hero.position).add(flankOf(hero.rotation.y, mounted ? 0 : -2.2)); mover.settle(hoof, 2.5); horseYaw = hero.rotation.y; hSpeed = 0; placeHorse()
         if (mounted) hero.position.copy(saddlePoint())
         fn?.()
       }
@@ -425,8 +430,8 @@ export function Hyrule({ lang, onExit, leaving }) {
         return hit && hit.object.getWorldPosition(tmp).distanceTo(hero.position) < 9 ? hit.object.userData.pick : null
       }
 
-      const marks = Object.entries(MARKS).map(([id, [x, z, up]]) => ({ id, p: new THREE.Vector3(x, (F.groundAt(x, z) ?? 0) + up, z) }))
-        .concat(Object.entries(gates).filter(([, g]) => !g.inner).map(([id, g]) => ({ id, p: g.at.clone().setY(g.at.y + 3.8) })))
+      const marks = Object.entries(MARKS).map(([id, [x, z, up]]) => ({ id, p: new THREE.Vector3(x, (F.groundAt(x, z) ?? 0) + up, z), at: places[id].spawn }))
+        .concat(Object.entries(gates).filter(([, g]) => !g.inner).map(([id, g]) => ({ id, p: g.at.clone().setY(g.at.y + 3.8), at: g.at })))
       const proj = new THREE.Vector3(), wish = new THREE.Vector3()
       const t0 = performance.now()
       let prev = 0, dist = 3.6, height = 1.05
@@ -471,7 +476,7 @@ export function Hyrule({ lang, onExit, leaving }) {
           hero.rotation.y = yawTo(hero.rotation.y, Math.atan2(wish.x, wish.z), Math.min(1, dt * 12))
           moving = true
         } else heroSpeed = 0
-        if (!mounted && !mount) body.position.y = gait(dt, moving ? Math.min(1, heroSpeed / 3.8) : 0) / ls
+        if (!mounted && !mount) body.position.y = sole + gait(dt, moving ? Math.min(1, heroSpeed / 3.8) : 0) / ls
         if (W.field) { rig(s, Math.min(1, hSpeed / 10)); if (spine && (mounted || mount)) bendBone(hero, spine, spineRest, LATERAL, Math.min(1, hSpeed / 10) * 0.32) }
 
         // the camera follows; a little further back on horseback
@@ -493,12 +498,16 @@ export function Hyrule({ lang, onExit, leaving }) {
         }
         W.animate(s)
         // labels float over the landmarks while you are in the field, far from them; written straight to the DOM
-        for (const m of marks) {
+        // kept under the top bar and off each other: where two would overlap, the nearer place wins
+        const w2 = el.clientWidth / 2, h2 = el.clientHeight / 2, put = []
+        for (const m of marks.sort((a, b) => a.at.distanceToSquared(hero.position) - b.at.distanceToSquared(hero.position))) {
           const lab = labels.current[m.id]; if (!lab) continue
           proj.copy(m.p).project(camera)
-          const on = W.field && m.p.distanceTo(hero.position) > (m.id === 'ranch' ? 30 : 14) && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1
+          const x = (proj.x + 1) * w2, y = Math.max(144, (1 - proj.y) * h2)
+          const on = W.field && !paused && !api.current.hinted && now > api.current.titleUntil && m.at.distanceTo(hero.position) > 14 && proj.z < 1 && Math.abs(proj.x) < 0.95 && Math.abs(proj.y) < 1.3 && put.every((q) => Math.abs(q[0] - x) > 170 || Math.abs(q[1] - y) > 64)
+          if (on) put.push([x, y])
           lab.style.opacity = on ? 1 : 0; lab.style.pointerEvents = on ? 'auto' : 'none'
-          lab.style.transform = `translate(${(proj.x + 1) * 50}vw, ${(1 - proj.y) * 50}vh) translate(-50%, -100%)`
+          lab.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`
         }
       }
       setPhase('field')
@@ -610,6 +619,7 @@ export function Hyrule({ lang, onExit, leaving }) {
                 </button>
               ))}
               {area && <button type="button" onClick={toField}><b>{t.field}</b><span>Hyrule</span></button>}
+              <small className="hy-by">{t.credit}</small>
             </div>
           )}
           {/* the landmarks' labels, out in the field and far from them: a click takes you there */}
@@ -707,7 +717,8 @@ export function Hyrule({ lang, onExit, leaving }) {
 
       <button type="button" className="hy-back" onClick={onExit}>{t.back}</button>
       {phase !== 'loading' && <button type="button" className={`hy-music${quiet ? ' off' : ''}`} onClick={toggleMusic} aria-pressed={!quiet}>{t.music}</button>}
-      <p className="hy-credit">{t.credit}</p>
+      {/* out in the field the credits live in the map, off the picture */}
+      {phase !== 'field' && <p className="hy-credit">{t.credit}</p>}
     </div>
   )
 }
